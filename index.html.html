@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MotoCyber A1/A2 | Ôn Luyện Bằng Lái Xe Máy Tương Tác</title>
+    <!-- Tải Tailwind CSS để hỗ trợ bố cục Responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font chữ hiện đại chuẩn tiếng Việt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;600;700;800&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           1. BIẾN MÀU & CẤU HÌNH CƠ BẢN (Dễ tùy chỉnh)
+           ========================================= */
+        :root {
+            --bg-deep: #0b0f19;
+            --neon-cyan: #00f2fe;
+            --neon-blue: #4facfe;
+            --neon-orange: #ff9a44;
+            --neon-pink: #ff2a85;
+            --neon-green: #00ff87;
+            --neon-red: #ff3b5c;
+            --glass-bg: rgba(16, 24, 42, 0.55);
+            --glass-border: rgba(0, 242, 254, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: #f1f5f9;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .font-cyber {
+            font-family: 'Orbitron', 'Be Vietnam Pro', sans-serif;
+        }
+
+        /* Thanh cuộn tùy chỉnh */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070a12;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--neon-cyan), var(--neon-orange));
+            border-radius: 4px;
+        }
+
+        /* =========================================
+           2. HIỆU ỨNG KÍNH MỜ (NEON GLASSMORPHISM)
+           ========================================= */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(0, 242, 254, 0.05);
+            border-radius: 1.25rem;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(0, 242, 254, 0.55);
+        }
+
+        /* =========================================
+           3. CON TRỎ CHUỘT TƯƠNG TÁC (CUSTOM CURSOR)
+           ========================================= */
+        .cursor-dot,
+        .cursor-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+        }
+
+        @media (pointer: fine) {
+            .cursor-dot,
+            .cursor-glow {
+                display: block;
+            }
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 12px var(--neon-cyan);
+        }
+
+        .cursor-glow {
+            width: 38px;
+            height: 38px;
+            border: 1.5px solid rgba(0, 242, 254, 0.45);
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.14) 0%, transparent 70%);
+            transition: width 0.2s, height 0.2s, border-color 0.2s;
+        }
+
+        /* =========================================
+           4. CON ĐƯỜNG 3D VÔ TẬN (HERO BACKGROUND)
+           ========================================= */
+        .cyber-road-wrapper {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            perspective: 420px;
+            z-index: 0;
+            background: radial-gradient(circle at 50% 32%, rgba(0, 242, 254, 0.16), transparent 55%),
+                        radial-gradient(circle at 50% 50%, rgba(255, 154, 68, 0.12), transparent 60%),
+                        linear-gradient(180deg, #060913 0%, #0b1124 45%, #0b0f19 100%);
+        }
+
+        /* Đường chân trời phát sáng */
+        .horizon-glow {
+            position: absolute;
+            top: 44%;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-orange), var(--neon-cyan), transparent);
+            box-shadow: 0 0 25px var(--neon-cyan), 0 0 60px var(--neon-orange);
+            z-index: 2;
+        }
+
+        /* Mặt lưới đường 3D chạy vô tận */
+        .cyber-road-grid {
+            position: absolute;
+            top: 44%;
+            left: -50%;
+            width: 200%;
+            height: 120%;
+            background-image:
+                linear-gradient(rgba(0, 242, 254, 0.28) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(0, 242, 254, 0.22) 2px, transparent 2px);
+            background-size: 90px 90px;
+            transform-origin: top center;
+            transform: rotateX(72deg);
+            animation: roadScroll 1.8s linear infinite;
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,0.05), rgba(0,0,0,1) 30%, rgba(0,0,0,1));
+            -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.05), rgba(0,0,0,1) 30%, rgba(0,0,0,1));
+        }
+
+        /* Vạch kẻ tim đường phát sáng cam */
+        .cyber-road-lane {
+            position: absolute;
+            top: 44%;
+            left: 50%;
+            width: 14px;
+            height: 120%;
+            transform-origin: top center;
+            transform: translateX(-50%) rotateX(72deg);
+            background: repeating-linear-gradient(
+                to bottom,
+                var(--neon-orange) 0px,
+                var(--neon-orange) 55px,
+                transparent 55px,
+                transparent 125px
+            );
+            filter: drop-shadow(0 0 12px var(--neon-orange));
+            animation: laneScroll 0.9s linear infinite;
+        }
+
+        @keyframes roadScroll {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 90px; }
+        }
+
+        @keyframes laneScroll {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 125px; }
+        }
+
+        /* Canvas hạt ánh sáng tốc độ (speed lines) */
+        #speedCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* =========================================
+           5. HOẠT ẢNH TRUNG TÂM HERO (MŨ / RADAR / GLITCH)
+           ========================================= */
+        .hero-float {
+            animation: floatBike 3.8s ease-in-out infinite;
+        }
+
+        @keyframes floatBike {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(1.2deg); }
+        }
+
+        .radar-ring {
+            animation: radarSpin 14s linear infinite;
+            transform-origin: center;
+        }
+
+        .radar-ring-reverse {
+            animation: radarSpinReverse 9s linear infinite;
+            transform-origin: center;
+        }
+
+        @keyframes radarSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes radarSpinReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        /* Chữ gradient chạy động + hiệu ứng Glitch nhẹ */
+        .cyber-title {
+            background: linear-gradient(90deg, #00f2fe, #ffffff, #ff9a44, #00f2fe);
+            background-size: 250% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientFlow 5s linear infinite, neonFlicker 6s infinite;
+            position: relative;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% center; }
+            100% { background-position: 250% center; }
+        }
+
+        @keyframes neonFlicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                filter: drop-shadow(0 0 14px rgba(0, 242, 254, 0.55));
+            }
+            20%, 24%, 55% {
+                filter: drop-shadow(0 0 4px rgba(255, 154, 68, 0.8));
+                opacity: 0.88;
+            }
+        }
+
+        /* Nút bấm Magnetic + Ripple */
+        .magnetic-btn {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+
+        .magnetic-btn .ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: rippleAnim 0.65s linear;
+            background: rgba(255, 255, 255, 0.45);
+            pointer-events: none;
+        }
+
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* =========================================
+           6. THẺ FLASHCARD LẬT 3D (3D FLIP CARD)
+           ========================================= */
+        .flip-card {
+            perspective: 1100px;
+            height: 265px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.65s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front,
+        .flip-card-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.25rem;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flip-card-back {
+            transform: rotateY(180deg);
+            background: rgba(13, 21, 38, 0.92);
+            border: 1px solid rgba(255, 154, 68, 0.45);
+            text-align: center;
+        }
+
+        /* =========================================
+           7. HIỆU ỨNG TRẮC NGHIỆM (ĐÚNG / SAI / RUNG)
+           ========================================= */
+        .quiz-correct {
+            border-color: var(--neon-green) !important;
+            background: rgba(0, 255, 135, 0.14) !important;
+            box-shadow: 0 0 22px rgba(0, 255, 135, 0.45) !important;
+        }
+
+        .quiz-wrong {
+            border-color: var(--neon-red) !important;
+            background: rgba(255, 59, 92, 0.15) !important;
+            box-shadow: 0 0 22px rgba(255, 59, 92, 0.45) !important;
+            animation: shakeWrong 0.42s ease-in-out;
+        }
+
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        /* Thẻ nghiêng 3D Tilt */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.18s ease-out;
+        }
+
+        /* =========================================
+           8. HIỆU ỨNG CHẤM SÁNG SA HÌNH SỐ 8
+           ========================================= */
+        .glow-dot {
+            filter: drop-shadow(0 0 8px #00f2fe) drop-shadow(0 0 16px #00f2fe);
+        }
+
+        /* Thanh tiến trình dạng đồng hồ xăng/tốc độ ở góc phải */
+        .fuel-gauge-widget {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 60;
+        }
+
+        /* Pháo giấy nhẹ khi trả lời đúng */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+        }
+    </style>
+</head>
+<body class="selection:bg-cyan-400 selection:text-slate-950">
+
+    <!-- Con trỏ chuột tương tác -->
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- Canvas pháo giấy -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- =========================================
+         THANH ĐIỀU HƯỚNG (NAVBAR)
+         ========================================= -->
+    <header class="fixed top-0 left-0 right-0 z-50 px-4 py-3">
+        <nav class="max-w-6xl mx-auto glass-card px-5 py-2.5 flex items-center justify-between">
+            <a href="#hero" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-orange-400 flex items-center justify-center shadow-lg shadow-cyan-500/30">
+                    <!-- Icon logo mũ bảo hiểm mini -->
+                    <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C7.03 2 3 6.03 3 11v4c0 2.21 1.79 4 4 4h2.5c.83 0 1.5-.67 1.5-1.5V15h7c1.66 0 3-1.34 3-3v-1c0-4.97-4.03-9-9-9zm6.5 9.5H11V9c0-.55.45-1 1-1h5.38c.68.98 1.12 2.18 1.12 3.5z"/>
+                    </svg>
+                </div>
+                <span class="font-cyber font-bold text-base sm:text-lg tracking-wider">
+                    MOTO<span class="text-cyan-400">CYBER</span>
+                </span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+                <a href="#features" class="hover:text-cyan-400 transition">Tổng quan</a>
+                <a href="#signs" class="hover:text-cyan-400 transition">Biển báo</a>
+                <a href="#figure8" class="hover:text-cyan-400 transition">Sa hình số 8</a>
+                <a href="#quiz" class="hover:text-orange-400 transition">Thi thử phản xạ</a>
+            </div>
+
+            <a href="#quiz" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-cyan-400/15 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-400 hover:text-slate-950 transition">
+                Vào thi ngay
+            </a>
+        </nav>
+    </header>
+
+    <!-- =========================================
+         1. TRANG CHỦ (HERO SECTION)
+         ========================================= -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center pt-20 pb-14 px-4 overflow-hidden">
+        <!-- Nền con đường 3D chạy vô tận + hạt tốc độ -->
+        <div class="cyber-road-wrapper">
+            <canvas id="speedCanvas"></canvas>
+            <div class="horizon-glow"></div>
+            <div class="cyber-road-grid"></div>
+            <div class="cyber-road-lane"></div>
+        </div>
+
+        <!-- Nội dung chính Hero -->
+        <div class="relative z-10 max-w-5xl mx-auto text-center flex flex-col items-center">
+            <!-- Badge nhỏ phía trên -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/70 border border-cyan-400/40 text-xs sm:text-sm text-cyan-300 mb-6 backdrop-blur-md">
+                <span class="w-2 h-2 rounded-full bg-green-400 animate-ping"></span>
+                Hệ thống mô phỏng ôn thi GPLX Hạng A1 &amp; A2
+            </div>
+
+            <!-- Đồ họa SVG Mũ bảo hiểm + Radar tốc độ ở trung tâm -->
+            <div class="hero-float relative w-52 h-52 sm:w-64 sm:h-64 mb-5 flex items-center justify-center">
+                <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-[0_0_24px_rgba(0,242,254,0.45)]">
+                    <!-- Vòng tròn radar ngoài -->
+                    <circle cx="130" cy="130" r="118" fill="none" stroke="rgba(0,242,254,0.22)" stroke-width="1.5" stroke-dasharray="10 8" class="radar-ring"/>
+                    <!-- Vòng tròn speedometer -->
+                    <circle cx="130" cy="130" r="98" fill="none" stroke="rgba(255,154,68,0.4)" stroke-width="3" stroke-dasharray="48 16" class="radar-ring-reverse"/>
+                    <!-- Nền phát sáng bên trong -->
+                    <circle cx="130" cy="130" r="78" fill="url(#helmetGlow)" opacity="0.28"/>
+                    <!-- Đồ họa mũ bảo hiểm cách điệu Cyberpunk -->
+                    <g transform="translate(52, 56)">
+                        <!-- Thân mũ -->
+                        <path d="M22 86 C20 34, 58 8, 98 10 C134 12, 152 40, 150 76 L146 98 C144 108, 136 114, 124 114 L92 114 L82 128 L34 128 C20 128, 12 116, 14 100 L22 86 Z"
+                              fill="#101a2e" stroke="#00f2fe" stroke-width="3.5" stroke-linejoin="round"/>
+                        <!-- Kính chắn gió Neon cam - cyan -->
+                        <path d="M88 42 C116 40, 140 46, 148 56 L144 82 C122 86, 98 84, 82 76 Z"
+                              fill="url(#visorGrad)" stroke="#ff9a44" stroke-width="2.5"/>
+                        <!-- Vạch ánh sáng trên đỉnh mũ -->
+                        <path d="M44 38 C64 22, 92 18, 114 24" fill="none" stroke="#ff9a44" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M36 58 L64 60" stroke="#00f2fe" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Điểm nối tai nghe -->
+                        <circle cx="62" cy="88" r="10" fill="#0b0f19" stroke="#00f2fe" stroke-width="2.5"/>
+                        <circle cx="62" cy="88" r="4" fill="#ff9a44"/>
+                    </g>
+                    <!-- Định nghĩa gradient SVG -->
+                    <defs>
+                        <radialGradient id="helmetGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#00f2fe"/>
+                            <stop offset="100%" stop-color="transparent"/>
+                        </radialGradient>
+                        <linearGradient id="visorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#00f2fe" stop-opacity="0.85"/>
+                            <stop offset="55%" stop-color="#4facfe" stop-opacity="0.65"/>
+                            <stop offset="100%" stop-color="#ff9a44" stop-opacity="0.85"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <!-- Tiêu đề chính có hiệu ứng Glitch/Neon Flicker & Gradient -->
+            <h1 class="font-cyber cyber-title text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-tight mb-4">
+                LÀM CHỦ TAY LÁI<br>CHINH PHỤC A1 / A2
+            </h1>
+
+            <p class="text-slate-300 text-sm sm:text-lg max-w-2xl mb-8 leading-relaxed">
+                Học luật giao thông đường bộ Việt Nam theo phong cách tương lai: biển báo SVG sắc nét lật 3D, mô phỏng sa hình vòng số 8 trực quan và mini-game phản xạ có tính giờ.
+            </p>
+
+            <!-- Nút Magnetic + Ripple -->
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <button id="startJourneyBtn"
+                        class="magnetic-btn px-8 py-4 rounded-2xl font-cyber font-bold text-sm sm:text-base tracking-wider text-slate-950 bg-gradient-to-r from-cyan-400 via-sky-300 to-orange-400 shadow-[0_0_30px_rgba(0,242,254,0.45)] hover:shadow-[0_0_45px_rgba(255,154,68,0.65)]">
+                    BẮT ĐẦU HÀNH TRÌNH
+                </button>
+                <a href="#figure8"
+                   class="px-6 py-4 rounded-2xl font-semibold text-sm sm:text-base glass-card text-cyan-200 hover:text-white transition">
+                    Xem mô phỏng số 8
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================
+         2. THẺ TÍNH NĂNG VỚI HIỆU ỨNG 3D TILT
+         ========================================= -->
+    <section id="features" class="py-20 px-4 max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-card tilt-card p-6" data-tilt>
+                <div class="w-12 h-12 rounded-xl bg-cyan-400/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 text-xl mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2">Biển Báo Chuẩn Việt Nam</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Toàn bộ biển báo được vẽ bằng SVG sắc nét đúng chuẩn màu đỏ, vàng, xanh. Chạm vào thẻ để lật 3D xem mẹo nhớ nhanh.
+                </p>
+            </div>
+
+            <div class="glass-card tilt-card p-6" data-tilt>
+                <div class="w-12 h-12 rounded-xl bg-orange-400/15 border border-orange-400/40 flex items-center justify-center text-orange-300 text-xl mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2">Mô Phỏng Sa Hình Số 8</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Chấm sáng chạy liên tục theo đúng quỹ đạo vòng số 8 giúp bạn ghi nhớ điểm vào, điểm ra và giữ thăng bằng cực dễ.
+                </p>
+            </div>
+
+            <div class="glass-card tilt-card p-6" data-tilt>
+                <div class="w-12 h-12 rounded-xl bg-pink-500/15 border border-pink-400/40 flex items-center justify-center text-pink-300 text-xl mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2">Quiz Phản Xạ &amp; Điểm Liệt</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    8 câu hỏi thực tế kèm thanh năng lượng đếm ngược. Hoàn thành để nhận "Giấy phép lái xe ảo" đánh giá Đậu/Rớt tức thì.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================
+         3. THẺ FLASHCARD BIỂN BÁO GIAO THÔNG (LẬT 3D)
+         ========================================= -->
+    <section id="signs" class="py-20 px-4 max-w-6xl mx-auto">
+        <div class="text-center mb-10">
+            <span class="font-cyber text-xs tracking-widest text-cyan-400 uppercase">Học nhanh bằng thị giác</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold mt-2 mb-3">
+                Flashcard <span class="text-cyan-400">Biển Báo</span> Giao Thông
+            </h2>
+            <p class="text-slate-400 text-sm sm:text-base">Nhấn vào từng thẻ biển báo để lật 3D xem ý nghĩa và mẹo ghi nhớ nhanh.</p>
+        </div>
+
+        <!-- Bộ lọc nhóm biển báo -->
+        <div class="flex flex-wrap justify-center gap-3 mb-10" id="signFilters">
+            <button data-filter="all" class="filter-btn active px-5 py-2 rounded-full text-sm font-semibold border border-cyan-400 bg-cyan-400 text-slate-950 transition">Tất cả (8)</button>
+            <button data-filter="cam" class="filter-btn px-5 py-2 rounded-full text-sm font-semibold border border-red-400/50 bg-red-500/10 text-red-300 hover:bg-red-500/25 transition">Biển Cấm</button>
+            <button data-filter="nguyhiem" class="filter-btn px-5 py-2 rounded-full text-sm font-semibold border border-amber-400/50 bg-amber-500/10 text-amber-300 hover:bg-amber-500/25 transition">Nguy Hiểm</button>
+            <button data-filter="hieulenh" class="filter-btn px-5 py-2 rounded-full text-sm font-semibold border border-blue-400/50 bg-blue-500/10 text-blue-300 hover:bg-blue-500/25 transition">Hiệu Lệnh</button>
+            <button data-filter="chidan" class="filter-btn px-5 py-2 rounded-full text-sm font-semibold border border-cyan-400/50 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/25 transition">Chỉ Dẫn</button>
+        </div>
+
+        <!-- Lưới thẻ biển báo (render tự động bằng JS) -->
+        <div id="signsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- =========================================
+         4. GÓC MẸO THI & SA HÌNH VÒNG SỐ 8
+         ========================================= -->
+    <section id="figure8" class="py-20 px-4 max-w-6xl mx-auto">
+        <div class="text-center mb-10">
+            <span class="font-cyber text-xs tracking-widest text-orange-400 uppercase">Thực hành sa hình</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold mt-2 mb-3">
+                Mô Phỏng <span class="text-orange-400">Vòng Số 8</span> &amp; Mẹo Thi
+            </h2>
+            <p class="text-slate-400 text-sm sm:text-base">Quan sát quỹ đạo chấm sáng di chuyển chuẩn từ cửa vào đến khi thoát vòng số 8.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <!-- Sơ đồ SVG tương tác -->
+            <div class="lg:col-span-7 glass-card p-6 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2 text-sm text-cyan-300 font-semibold">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                        Quỹ đạo di chuyển chuẩn
+                    </div>
+                    <span id="stageStatus" class="text-xs px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-orange-300">
+                        Đang chạy tự động
+                    </span>
+                </div>
+
+                <div class="relative w-full bg-slate-950/70 rounded-2xl border border-slate-800 p-4 flex items-center justify-center">
+                    <svg id="fig8Svg" viewBox="0 0 600 320" class="w-full h-auto">
+                        <!-- Lưới nền nhẹ -->
+                        <defs>
+                            <pattern id="smallGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+                                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(0,242,254,0.06)" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <rect width="600" height="320" fill="url(#smallGrid)"/>
+
+                        <!-- Viền làn đường ngoài của số 8 -->
+                        <g fill="none" stroke="rgba(255,154,68,0.22)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M 60 250 L 180 250 C 260 250, 290 160, 300 160 C 310 160, 340 70, 420 70 C 500 70, 520 120, 520 160 C 520 200, 500 250, 420 250 C 340 250, 310 160, 300 160 C 290 160, 260 70, 180 70 C 100 70, 80 120, 80 160 C 80 200, 100 250, 180 250 L 540 250"/>
+                        </g>
+
+                        <!-- Đường tim chuẩn để chấm sáng chạy theo -->
+                        <path id="fig8Path"
+                              d="M 55 250 L 180 250 C 255 250, 292 160, 300 160 C 308 160, 345 70, 420 70 C 488 70, 515 110, 515 160 C 515 210, 488 250, 420 250 C 345 250, 308 160, 300 160 C 292 160, 255 70, 180 70 C 112 70, 85 110, 85 160 C 85 210, 112 250, 180 250 L 545 250"
+                              fill="none"
+                              stroke="rgba(0,242,254,0.45)"
+                              stroke-width="3"
+                              stroke-dasharray="8 6"/>
+
+                        <!-- Điểm Vào & Ra -->
+                        <circle cx="55" cy="250" r="9" fill="#00ff87"/>
+                        <text x="55" y="285" fill="#00ff87" font-size="13" font-weight="700" text-anchor="middle">VÀO</text>
+
+                        <circle cx="545" cy="250" r="9" fill="#ff9a44"/>
+                        <text x="545" y="285" fill="#ff9a44" font-size="13" font-weight="700" text-anchor="middle">RA</text>
+
+                        <!-- Vạch giữa chữ số 8 -->
+                        <text x="180" y="166" fill="rgba(255,255,255,0.22)" font-size="22" font-weight="800" text-anchor="middle">VÒNG 2</text>
+                        <text x="420" y="166" fill="rgba(255,255,255,0.22)" font-size="22" font-weight="800" text-anchor="middle">VÒNG 1</text>
+
+                        <!-- Chấm sáng xe máy di chuyển -->
+                        <circle id="fig8Dot" cx="55" cy="250" r="10" fill="#00f2fe" stroke="#ffffff" stroke-width="2.5" class="glow-dot"/>
+                    </svg>
+                </div>
+
+                <!-- Nút điều khiển mô phỏng -->
+                <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
+                    <button id="toggleFig8Btn" class="px-5 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-bold text-sm hover:bg-cyan-300 transition">
+                        Tạm dừng
+                    </button>
+                    <button id="resetFig8Btn" class="px-5 py-2.5 rounded-xl border border-slate-600 text-slate-200 font-semibold text-sm hover:border-orange-400 hover:text-orange-300 transition">
+                        Chạy lại từ đầu
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cột mẹo thi thực hành -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                <div class="glass-card p-5 border-l-4 border-l-cyan-400">
+                    <h4 class="font-bold text-cyan-300 mb-1.5">1. Bài thi vòng số 8 (Quan trọng nhất)</h4>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Nên đi <strong>số 3</strong> (đối với xe số) để máy chạy êm, không bị giật cục. Bám sát lề ngoài ở khúc cua để bánh sau không đè vạch trong.
+                    </p>
+                </div>
+                <div class="glass-card p-5 border-l-4 border-l-orange-400">
+                    <h4 class="font-bold text-orange-300 mb-1.5">2. Bài đường thẳng</h4>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Nhìn thẳng về phía cuối đường thay vì nhìn xuống bánh trước. Giữ ga đều và nhẹ để xe đi thẳng tự nhiên theo quán tính.
+                    </p>
+                </div>
+                <div class="glass-card p-5 border-l-4 border-l-emerald-400">
+                    <h4 class="font-bold text-emerald-300 mb-1.5">3. Đường quanh co &amp; gồ ghề</h4>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Qua đường gồ ghề hãy hơi nhổm người hoặc thả lỏng khuỷu tay, giữ tốc độ ổn định để tránh chết máy hoặc chống chân.
+                    </p>
+                </div>
+                <div class="glass-card p-5 bg-orange-500/10 border-orange-400/40">
+                    <div class="text-xs font-cyber text-orange-300 mb-1">TIÊU CHÍ ĐẬU THỰC HÀNH</div>
+                    <p class="text-sm text-slate-200">
+                        Đạt tối thiểu <strong>80/100 điểm</strong>. Mỗi lần chạm vạch hoặc chống chân bị trừ 5 điểm.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================
+         5. MINI-GAME TRẮC NGHIỆM PHẢN XẠ (QUIZ)
+         ========================================= -->
+    <section id="quiz" class="py-20 px-4 max-w-4xl mx-auto">
+        <div class="text-center mb-10">
+            <span class="font-cyber text-xs tracking-widest text-pink-400 uppercase">Thử thách tốc độ</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold mt-2 mb-3">
+                Quiz Phản Xạ <span class="text-cyan-400">A1 / A2</span>
+            </h2>
+            <p class="text-slate-400 text-sm sm:text-base">8 câu hỏi thực tế (có câu điểm liệt). Đạt từ <strong>6/8 điểm</strong> và <strong>không sai câu điểm liệt</strong> để ĐẬU.</p>
+        </div>
+
+        <div class="glass-card p-6 sm:p-8 relative overflow-hidden">
+            <!-- Màn hình bắt đầu Quiz -->
+            <div id="quizStartScreen" class="text-center py-8">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-cyan-400 to-orange-400 flex items-center justify-center text-slate-950 font-cyber font-black text-2xl">
+                    ?
+                </div>
+                <h3 class="text-2xl font-bold mb-2">Sẵn sàng kiểm tra kiến thức?</h3>
+                <p class="text-slate-400 text-sm max-w-md mx-auto mb-6">
+                    Mỗi câu bạn có <strong>18 giây</strong> suy nghĩ. Nếu sai câu điểm liệt, hệ thống sẽ đánh giá Rớt giống kỳ thi thật.
+                </p>
+                <button id="startQuizBtn" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-cyber font-bold tracking-wider hover:opacity-90 transition">
+                    BẮT ĐẦU THI THỬ
+                </button>
+            </div>
+
+            <!-- Màn hình đang làm bài -->
+            <div id="quizPlayScreen" class="hidden">
+                <!-- Thanh thông tin & Energy Bar thời gian -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span id="quizCounter" class="font-cyber text-sm text-cyan-300">CÂU 1 / 8</span>
+                        <span id="criticalBadge" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/50">
+                            CÂU ĐIỂM LIỆT
+                        </span>
+                    </div>
+                    <span id="quizScoreLive" class="text-sm font-semibold text-orange-300">Điểm: 0</span>
+                </div>
+
+                <!-- Thanh năng lượng đếm ngược -->
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-6">
+                    <div id="energyBar" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-orange-400 transition-all duration-100" style="width: 100%;"></div>
+                </div>
+
+                <!-- Câu hỏi -->
+                <h3 id="questionText" class="text-lg sm:text-xl font-bold text-white mb-6 leading-relaxed"></h3>
+
+                <!-- Danh sách đáp án -->
+                <div id="optionsContainer" class="flex flex-col gap-3"></div>
+
+                <!-- Giải thích sau khi chọn -->
+                <div id="explanationBox" class="hidden mt-5 p-4 rounded-xl bg-slate-900/90 border border-cyan-400/30 text-sm text-slate-200 leading-relaxed"></div>
+
+                <!-- Nút câu tiếp theo -->
+                <div class="mt-6 flex justify-end">
+                    <button id="nextQuestionBtn" class="hidden px-6 py-2.5 rounded-xl bg-orange-400 text-slate-950 font-bold text-sm hover:bg-orange-300 transition">
+                        Câu tiếp theo →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Màn hình kết quả: Giấy phép lái xe ảo -->
+            <div id="quizResultScreen" class="hidden">
+                <div class="text-center mb-6">
+                    <span id="resultStatusBadge" class="inline-block px-4 py-1 rounded-full font-cyber font-bold text-sm mb-3"></span>
+                    <h3 class="text-2xl font-bold">Kết Quả Sát Hạch Lý Thuyết</h3>
+                </div>
+
+                <!-- Thẻ Giấy phép lái xe ảo phong cách Cyber -->
+                <div class="max-w-lg mx-auto rounded-2xl p-6 border-2 border-amber-300/60 bg-gradient-to-br from-[#1f2937] via-[#111827] to-[#2e1e0f] shadow-[0_0_35px_rgba(255,154,68,0.28)] relative overflow-hidden">
+                    <div class="flex items-start justify-between border-b border-amber-300/25 pb-3 mb-4">
+                        <div>
+                            <div class="text-[10px] tracking-widest text-amber-300 uppercase">Cộng hòa XHCN Việt Nam (Mô phỏng)</div>
+                            <div class="font-cyber font-bold text-lg text-white">GIẤY PHÉP LÁI XE ẢO</div>
+                        </div>
+                        <div class="px-2.5 py-1 rounded bg-amber-300 text-slate-950 font-cyber font-black text-sm">A1 / A2</div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4 items-center">
+                        <!-- Avatar SVG -->
+                        <div class="col-span-1 flex items-center justify-center bg-slate-900/70 rounded-xl p-3 border border-slate-700">
+                            <svg class="w-16 h-16 text-cyan-400" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                            </svg>
+                        </div>
+                        <div class="col-span-2 space-y-1.5 text-sm">
+                            <div><span class="text-slate-400">Hạng xe:</span> <strong class="text-white">Mô tô hai bánh (A1/A2)</strong></div>
+                            <div><span class="text-slate-400">Điểm số:</span> <strong id="finalScoreText" class="text-cyan-300">0 / 8</strong></div>
+                            <div><span class="text-slate-400">Câu điểm liệt:</span> <strong id="criticalResultText" class="text-emerald-400">Đạt</strong></div>
+                            <div><span class="text-slate-400">Đánh giá:</span> <strong id="finalEvalText">---</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-6">
+                    <button id="restartQuizBtn" class="px-7 py-3 rounded-xl bg-cyan-400 text-slate-950 font-cyber font-bold text-sm hover:bg-cyan-300 transition">
+                        LÀM LẠI BÀI THI
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================
+         6. ĐỒNG HỒ TIẾN TRÌNH CUỘN TRANG (GÓC PHẢI)
+         ========================================= -->
+    <div class="fuel-gauge-widget glass-card px-3.5 py-2.5 flex items-center gap-3">
+        <div class="text-right">
+            <div class="text-[10px] text-slate-400 uppercase font-cyber">Hành trình</div>
+            <div id="scrollPercentText" class="font-cyber text-sm font-bold text-cyan-300">0%</div>
+        </div>
+        <div class="w-3 h-10 bg-slate-800 rounded-full overflow-hidden flex items-end p-0.5">
+            <div id="scrollFuelBar" class="w-full rounded-full bg-gradient-to-t from-orange-400 via-yellow-300 to-cyan-400 transition-all duration-150" style="height: 5%;"></div>
+        </div>
+    </div>
+
+    <footer class="py-8 text-center text-xs text-slate-500 border-t border-slate-800/70">
+        MotoCyber A1/A2 &bull; Công cụ mô phỏng ôn thi bằng lái xe máy tương tác. Chúc bạn thi đậu điểm cao!
+    </footer>
+
+    <!-- =========================================
+         JAVASCRIPT ĐIỀU KHIỂN TOÀN BỘ HIỆU ỨNG & DỮ LIỆU
+         ========================================= -->
+    <script>
+        /* -----------------------------------------
+           A. CON TRỎ CHUỘT TƯƠNG TÁC (CUSTOM CURSOR)
+           ----------------------------------------- */
+        const cursorDot = document.getElementById('cursorDot');
+        const cursorGlow = document.getElementById('cursorGlow');
+        let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+        let glowX = mouseX, glowY = mouseY;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursorDot.style.left = mouseX + 'px';
+            cursorDot.style.top = mouseY + 'px';
+        });
+
+        function animateCursor() {
+            glowX += (mouseX - glowX) * 0.14;
+            glowY += (mouseY - glowY) * 0.14;
+            cursorGlow.style.left = glowX + 'px';
+            cursorGlow.style.top = glowY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        /* -----------------------------------------
+           B. HIỆU ỨNG HẠT ÁNH SÁNG TỐC ĐỘ Ở HERO
+           ----------------------------------------- */
+        const speedCanvas = document.getElementById('speedCanvas');
+        const sCtx = speedCanvas.getContext('2d');
+        let stars = [];
+
+        function resizeSpeedCanvas() {
+            speedCanvas.width = speedCanvas.offsetWidth;
+            speedCanvas.height = speedCanvas.offsetHeight;
+        }
+        resizeSpeedCanvas();
+        window.addEventListener('resize', resizeSpeedCanvas);
+
+        for (let i = 0; i < 70; i++) {
+            stars.push({
+                x: (Math.random() - 0.5) * 1600,
+                y: (Math.random() - 0.5) * 900,
+                z: Math.random() * 900 + 100,
+                color: Math.random() > 0.35 ? '#00f2fe' : '#ff9a44'
+            });
+        }
+
+        function drawSpeedLines() {
+            sCtx.clearRect(0, 0, speedCanvas.width, speedCanvas.height);
+            const cx = speedCanvas.width / 2;
+            const cy = speedCanvas.height * 0.44;
+
+            stars.forEach(star => {
+                star.z -= 7;
+                if (star.z <= 10) {
+                    star.z = 950;
+                    star.x = (Math.random() - 0.5) * 1600;
+                    star.y = (Math.random() - 0.5) * 900;
+                }
+                const sx = cx + (star.x / star.z) * 320;
+                const sy = cy + (star.y / star.z) * 320;
+                const px = cx + (star.x / (star.z + 28)) * 320;
+                const py = cy + (star.y / (star.z + 28)) * 320;
+
+                sCtx.strokeStyle = star.color;
+                sCtx.globalAlpha = Math.max(0.1, 1 - star.z / 950);
+                sCtx.lineWidth = Math.max(1, (1 - star.z / 950) * 2.5);
+                sCtx.beginPath();
+                sCtx.moveTo(px, py);
+                sCtx.lineTo(sx, sy);
+                sCtx.stroke();
+            });
+            sCtx.globalAlpha = 1;
+            requestAnimationFrame(drawSpeedLines);
+        }
+        drawSpeedLines();
+
+        /* -----------------------------------------
+           C. NÚT MAGNETIC + RIPPLE & CUỘN MƯỢT
+           ----------------------------------------- */
+        const startBtn = document.getElementById('startJourneyBtn');
+        startBtn.addEventListener('mousemove', (e) => {
+            const rect = startBtn.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            startBtn.style.transform = `translate(${x * 0.22}px, ${y * 0.22}px)`;
+        });
+        startBtn.addEventListener('mouseleave', () => {
+            startBtn.style.transform = 'translate(0, 0)';
+        });
+        startBtn.addEventListener('click', (e) => {
+            const ripple = document.createElement('span');
+            ripple.classList.add('ripple');
+            const rect = startBtn.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+            ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+            startBtn.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 650);
+            document.getElementById('signs').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        /* -----------------------------------------
+           D. HIỆU ỨNG NGHIÊNG 3D (3D TILT)
+           ----------------------------------------- */
+        document.querySelectorAll('[data-tilt]').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                card.style.transform = `perspective(800px) rotateX(${-y * 12}deg) rotateY(${x * 12}deg)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)';
+            });
+        });
+
+        /* -----------------------------------------
+           E. THANH TIẾN TRÌNH ĐỒNG HỒ XĂNG KHI CUỘN
+           ----------------------------------------- */
+        const scrollPercentText = document.getElementById('scrollPercentText');
+        const scrollFuelBar = document.getElementById('scrollFuelBar');
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const percent = Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100)));
+            scrollPercentText.textContent = percent + '%';
+            scrollFuelBar.style.height = Math.max(6, percent) + '%';
+        });
+
+        /* -----------------------------------------
+           F. DỮ LIỆU & RENDER BIỂN BÁO SVG CHUẨN VN
+           ----------------------------------------- */
+        const trafficSigns = [
+            {
+                id: 'P.102', type: 'cam', typeName: 'Biển Cấm',
+                title: 'Cấm đi ngược chiều',
+                meaning: 'Cấm các loại xe (trừ xe ưu tiên) đi vào theo chiều đặt biển.',
+                tip: 'Nền đỏ có vạch trắng ngang giữa = "Chặn ngang, không được đi vào".',
+                svg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><circle cx="60" cy="60" r="52" fill="#e11d48" stroke="#fff" stroke-width="5"/><rect x="24" y="49" width="72" height="22" rx="3" fill="#fff"/></svg>`
+            },
+            {
+                id: 'P.104', type: 'cam', typeName: 'Biển Cấm',
+                title: 'Cấm xe mô tô',
+                meaning: 'Cấm các loại xe mô tô hai bánh, ba bánh đi qua (vẫn cho xe gắn máy < 50cc trừ khi có quy định khác).',
+                tip: 'Biển tròn viền đỏ có hình xe máy bị gạch chéo đỏ.',
+                svg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><circle cx="60" cy="60" r="52" fill="#fff" stroke="#e11d48" stroke-width="10"/><g fill="#111827"><circle cx="42" cy="72" r="9"/><circle cx="78" cy="72" r="9"/><path d="M42 72 L52 52 L72 52 L78 72 M52 52 L48 44 M68 44 L76 44 L72 52" stroke="#111827" stroke-width="5" fill="none" stroke-linecap="round"/></g><line x1="26" y1="26" x2="94" y2="94" stroke="#e11d48" stroke-width="9"/></svg>`
+            },
+            {
+                id: 'W.207', type: 'nguyhiem', typeName: 'Nguy Hiểm',
+                title: 'Giao nhau với đường không ưu tiên',
+                meaning: 'Báo trước sắp đến nơi giao nhau với đường không ưu tiên (bạn đang ở trên đường ưu tiên).',
+                tip: 'Tam giác vàng viền đỏ, nét dọc đậm đi xuyên qua nét ngang mảnh.',
+                svg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><polygon points="60,12 108,100 12,100" fill="#facc15" stroke="#e11d48" stroke-width="8" stroke-linejoin="round"/><rect x="54" y="42" width="12" height="44" fill="#111827"/><rect x="38" y="62" width="44" height="8" fill="#111827"/></svg>`
+            },
+            {
+                id: 'W.224', type: 'nguyhiem', typeName: 'Nguy Hiểm',
+                title: 'Đường người đi bộ cắt ngang',
+                meaning: 'Báo trước sắp tới phần đường dành cho người đi bộ sang ngang, cần giảm tốc độ và nhường đường.',
+                tip: 'Nhìn vạch ngựa vằn và hình người đi trên đỉnh tam giác vàng.',
+                svg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><polygon points="60,12 108,100 12,100" fill="#facc15" stroke="#e11d48" stroke-width="8" stroke-linejoin="round"/><circle cx="60" cy="48" r="5" fill="#111827"/><path d="M60 54 L60 70 M60 58 L50 66 M60 58 L70 66 M60 70 L52 82 M60 70 L68 82" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/><rect x="34" y="86" width="52" height="5" fill="#111827"/></svg>`
+            },
+            {
+                id: 'R.301b', type: 'hieulenh', typeName: 'Hiệu Lệnh',
+                title: 'Chỉ được rẽ phải',
+                meaning: 'Các phương tiện chỉ được phép rẽ phải (trước mặt biển).',
+                tip: 'Hình tròn nền xanh dương + mũi tên trắng = Bắt buộc phải theo.',
+                svg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><circle cx="60" cy="60" r="52" fill="#2563eb" stroke="#fff" stroke-width="4"/><path d="M32 60 H78 M62 42 L84 60 L62 78" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+            },
+            {
+                id: 'R.303', type: 'hieulenh', typeName: 'Hiệu Lệnh',
+                title: 'Nơi giao nhau chạy theo vòng xuyến',
+                meaning: 'Báo hiệu các loại xe phải chạy vòng theo đảo an toàn theo hướng ngược chiều kim đồng hồ.',
+                tip: '3 mũi tên trắng đuổi nhau vòng tròn trên nền xanh.',
+                svg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><circle cx="60" cy="60" r="52" fill="#2563eb" stroke="#fff" stroke-width="4"/><circle cx="60" cy="60" r="24" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="30 16"/><polygon points="82,42 94,58 72,58" fill="#fff"/></svg>`
+            },
+            {
+                id: 'I.423a', type: 'chidan', typeName: 'Chỉ Dẫn',
+                title: 'Đường người đi bộ sang ngang',
+                meaning: 'Chỉ dẫn nơi có vạch kẻ đường dành cho người đi bộ sang đường.',
+                tip: 'Biển vuông nền xanh dương có tam giác trắng bên trong.',
+                svg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><rect x="14" y="14" width="92" height="92" rx="10" fill="#0284c7" stroke="#fff" stroke-width="4"/><polygon points="60,26 94,90 26,90" fill="#fff"/><circle cx="60" cy="52" r="4.5" fill="#111827"/><path d="M60 57 L60 72 M60 60 L51 67 M60 60 L69 67 M60 72 L53 83 M60 72 L67 83" stroke="#111827" stroke-width="4" stroke-linecap="round"/></svg>`
+            },
+            {
+                id: 'I.408', type: 'chidan', typeName: 'Chỉ Dẫn',
+                title: 'Nơi đỗ xe (Parking)',
+                meaning: 'Chỉ dẫn những nơi được phép đỗ xe theo quy định.',
+                tip: 'Chữ P trắng lớn nổi bật trên nền xanh dương hình vuông.',
+                svg: `<svg viewBox="0 0 120 120" class="w-24 h-24"><rect x="14" y="14" width="92" height="92" rx="10" fill="#0284c7" stroke="#fff" stroke-width="4"/><text x="60" y="84" text-anchor="middle" fill="#fff" font-size="72" font-weight="900" font-family="Arial, sans-serif">P</text></svg>`
+            }
+        ];
+
+        const signsGrid = document.getElementById('signsGrid');
+
+        function renderSigns(filter = 'all') {
+            signsGrid.innerHTML = '';
+            const filtered = filter === 'all' ? trafficSigns : trafficSigns.filter(s => s.type === filter);
+
+            filtered.forEach(sign => {
+                const card = document.createElement('div');
+                card.className = 'flip-card';
+                card.innerHTML = `
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-card">
+                            <span class="text-[11px] font-cyber text-cyan-300 px-2.5 py-0.5 rounded-full bg-slate-900/80 border border-slate-700 mb-3">${sign.id} • ${sign.typeName}</span>
+                            ${sign.svg}
+                            <h4 class="font-bold text-base text-white mt-4 text-center">${sign.title}</h4>
+                            <span class="text-[11px] text-slate-400 mt-1">Chạm để lật xem mẹo →</span>
+                        </div>
+                        <div class="flip-card-back">
+                            <div class="text-xs font-cyber text-orange-400 mb-2">${sign.id} | Ý NGHĨA</div>
+                            <p class="text-sm text-slate-200 leading-relaxed mb-3">${sign.meaning}</p>
+                            <div class="w-full p-2.5 rounded-xl bg-cyan-400/10 border border-cyan-400/30 text-xs text-cyan-200">
+                                <strong>Mẹo nhớ:</strong> ${sign.tip}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                card.addEventListener('click', () => card.classList.toggle('flipped'));
+                signsGrid.appendChild(card);
+            });
+        }
+        renderSigns();
+
+        // Xử lý bộ lọc biển báo
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-cyan-400', 'text-slate-950');
+                });
+                btn.classList.add('active', 'bg-cyan-400', 'text-slate-950');
+                renderSigns(btn.dataset.filter);
+            });
+        });
+
+        /* -----------------------------------------
+           G. HOẠT ẢNH CHẤM SÁNG SA HÌNH SỐ 8
+           ----------------------------------------- */
+        const fig8Path = document.getElementById('fig8Path');
+        const fig8Dot = document.getElementById('fig8Dot');
+        const toggleFig8Btn = document.getElementById('toggleFig8Btn');
+        const resetFig8Btn = document.getElementById('resetFig8Btn');
+        const stageStatus = document.getElementById('stageStatus');
+
+        const pathLength = fig8Path.getTotalLength();
+        let fig8Progress = 0;
+        let fig8Running = true;
+
+        function animateFig8() {
+            if (fig8Running) {
+                fig8Progress += 3.2;
+                if (fig8Progress > pathLength) fig8Progress = 0;
+                const pt = fig8Path.getPointAtLength(fig8Progress);
+                fig8Dot.setAttribute('cx', pt.x);
+                fig8Dot.setAttribute('cy', pt.y);
+            }
+            requestAnimationFrame(animateFig8);
+        }
+        animateFig8();
+
+        toggleFig8Btn.addEventListener('click', () => {
+            fig8Running = !fig8Running;
+            toggleFig8Btn.textContent = fig8Running ? 'Tạm dừng' : 'Tiếp tục chạy';
+            stageStatus.textContent = fig8Running ? 'Đang chạy tự động' : 'Đã tạm dừng';
+        });
+
+        resetFig8Btn.addEventListener('click', () => {
+            fig8Progress = 0;
+            fig8Running = true;
+            toggleFig8Btn.textContent = 'Tạm dừng';
+            stageStatus.textContent = 'Đang chạy tự động';
+        });
+
+        /* -----------------------------------------
+           H. MINI-GAME PHÁO GIẤY (CONFETTI)
+           ----------------------------------------- */
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let confettis = [];
+
+        function resizeConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        resizeConfetti();
+        window.addEventListener('resize', resizeConfetti);
+
+        function launchConfetti() {
+            const colors = ['#00f2fe', '#ff9a44', '#00ff87', '#ffffff', '#facc15'];
+            for (let i = 0; i < 48; i++) {
+                confettis.push({
+                    x: window.innerWidth / 2,
+                    y: window.innerHeight * 0.55,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: -(Math.random() * 11 + 4),
+                    size: Math.random() * 7 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 70
+                });
+            }
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettis.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.32;
+                p.life--;
+                cCtx.fillStyle = p.color;
+                cCtx.globalAlpha = Math.max(0, p.life / 70);
+                cCtx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+                if (p.life <= 0) confettis.splice(idx, 1);
+            });
+            cCtx.globalAlpha = 1;
+            requestAnimationFrame(animateConfetti);
+        }
+        animateConfetti();
+
+        /* -----------------------------------------
+           I. DỮ LIỆU & LOGIC MINI-GAME QUIZ (8 CÂU)
+           ----------------------------------------- */
+        const quizQuestions = [
+            {
+                q: "Người điều khiển xe mô tô hai bánh có được phép sử dụng ô (dù), điện thoại di động không?",
+                options: [
+                    "Chỉ được phép khi đường vắng.",
+                    "Không được phép.",
+                    "Được phép nếu đi với tốc độ dưới 20 km/h."
+                ],
+                correct: 1,
+                critical: true,
+                explain: "Đây là hành vi bị nghiêm cấm tuyệt đối theo Luật Giao thông đường bộ để đảm bảo an toàn."
+            },
+            {
+                q: "Khi gặp biển báo hình tròn, viền đỏ, nền trắng, có hình vẽ màu đen bên trong, đó là nhóm biển báo nào?",
+                options: ["Biển báo hiệu lệnh.", "Biển báo nguy hiểm.", "Biển báo cấm."],
+                correct: 2,
+                critical: false,
+                explain: "Biển báo cấm có dạng hình tròn, viền đỏ, nền trắng (hoặc nền đỏ với biển cấm đi ngược chiều)."
+            },
+            {
+                q: "Người lái xe mô tô hai bánh có được phép uống rượu, bia khi tham gia giao thông không?",
+                options: [
+                    "Bị nghiêm cấm.",
+                    "Được phép nếu nồng độ cồn nhẹ.",
+                    "Chỉ cấm khi lái xe vào ban đêm."
+                ],
+                correct: 0,
+                critical: true,
+                explain: "Câu điểm liệt: Nồng độ cồn cho phép khi điều khiển xe máy là 0 tuyệt đối."
+            },
+            {
+                q: "Trong khu vực đông dân cư, tốc độ tối đa cho phép đối với xe mô tô trên đường hai chiều không có dải phân cách giữa là bao nhiêu?",
+                options: ["40 km/h.", "50 km/h.", "60 km/h."],
+                correct: 1,
+                critical: false,
+                explain: "Đường đôi có dải phân cách giữa là 60 km/h; đường hai chiều không có dải phân cách giữa là 50 km/h."
+            },
+            {
+                q: "Người đủ 18 tuổi trở lên được phép điều khiển xe mô tô hai bánh có dung tích xi-lanh từ 50 cm³ đến dưới 175 cm³ khi có giấy phép lái xe hạng nào?",
+                options: ["Hạng A1.", "Hạng B1.", "Chỉ cần CMND/CCCD."],
+                correct: 0,
+                critical: false,
+                explain: "Bằng A1 dành cho xe dưới 175 cm³; bằng A2 dành cho xe từ 175 cm³ trở lên."
+            },
+            {
+                q: "Khi muốn chuyển hướng (rẽ trái/rẽ phải), người lái xe phải làm gì trước tiên?",
+                options: [
+                    "Tăng tốc thật nhanh để qua giao lộ.",
+                    "Quan sát, giảm tốc độ và có tín hiệu báo hướng rẽ (xi-nhan).",
+                    "Bấm còi liên tục và rẽ ngay."
+                ],
+                correct: 1,
+                critical: false,
+                explain: "Luôn quan sát, giảm tốc độ, bật đèn tín hiệu báo rẽ trước khi chuyển hướng an toàn."
+            },
+            {
+                q: "Khi gặp hiệu lệnh của người điều khiển giao thông giơ tay thẳng đứng, người tham gia giao thông phải làm gì?",
+                options: [
+                    "Người ở hướng đi thẳng được đi tiếp.",
+                    "Tất cả các hướng phải dừng lại (trừ xe đã ở trong khu vực giao nhau).",
+                    "Tất cả các xe đều được rẽ phải."
+                ],
+                correct: 1,
+                critical: false,
+                explain: "Mẹo nhớ: Giơ tay thẳng đứng = Tất cả dừng lại. Giang ngang = Trái phải được đi."
+            },
+            {
+                q: "Khi đi qua đường sắt không có rào chắn, người lái xe phải dừng lại cách đường ray gần nhất tối thiểu bao nhiêu mét?",
+                options: ["2 mét.", "5 mét.", "10 mét."],
+                correct: 1,
+                critical: true,
+                explain: "Câu điểm liệt: Khoảng cách an toàn tối thiểu là 5 mét tính từ ray gần nhất."
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let failedCritical = false;
+        let timerInterval = null;
+        let timeLeft = 18;
+        const maxTime = 18;
+
+        const quizStartScreen = document.getElementById('quizStartScreen');
+        const quizPlayScreen = document.getElementById('quizPlayScreen');
+        const quizResultScreen = document.getElementById('quizResultScreen');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const quizCounter = document.getElementById('quizCounter');
+        const quizScoreLive = document.getElementById('quizScoreLive');
+        const criticalBadge = document.getElementById('criticalBadge');
+        const energyBar = document.getElementById('energyBar');
+        const explanationBox = document.getElementById('explanationBox');
+        const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+
+        document.getElementById('startQuizBtn').addEventListener('click', startQuiz);
+        document.getElementById('restartQuizBtn').addEventListener('click', startQuiz);
+
+        function startQuiz() {
+            currentQ = 0;
+            score = 0;
+            failedCritical = false;
+            quizStartScreen.classList.add('hidden');
+            quizResultScreen.classList.add('hidden');
+            quizPlayScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            clearInterval(timerInterval);
+            timeLeft = maxTime;
+            energyBar.style.width = '100%';
+            explanationBox.classList.add('hidden');
+            nextQuestionBtn.classList.add('hidden');
+
+            const item = quizQuestions[currentQ];
+            quizCounter.textContent = `CÂU ${currentQ + 1} / ${quizQuestions.length}`;
+            quizScoreLive.textContent = `Điểm: ${score}`;
+            criticalBadge.classList.toggle('hidden', !item.critical);
+            questionText.textContent = item.q;
+
+            optionsContainer.innerHTML = '';
+            item.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl border border-slate-700 bg-slate-900/60 hover:border-cyan-400/70 hover:bg-slate-800/80 transition text-sm sm:text-base text-slate-200';
+                btn.innerHTML = `<span class="font-cyber text-cyan-400 mr-2">${String.fromCharCode(65 + idx)}.</span> ${opt}`;
+                btn.addEventListener('click', () => handleAnswer(idx, btn));
+                optionsContainer.appendChild(btn);
+            });
+
+            timerInterval = setInterval(() => {
+                timeLeft -= 0.1;
+                const pct = Math.max(0, (timeLeft / maxTime) * 100);
+                energyBar.style.width = pct + '%';
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 100);
+        }
+
+        function disableOptions() {
+            document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+        }
+
+        function handleAnswer(selectedIdx, selectedBtn) {
+            clearInterval(timerInterval);
+            disableOptions();
+            const item = quizQuestions[currentQ];
+            const buttons = document.querySelectorAll('.option-btn');
+
+            if (selectedIdx === item.correct) {
+                score++;
+                selectedBtn.classList.add('quiz-correct');
+                launchConfetti();
+            } else {
+                selectedBtn.classList.add('quiz-wrong');
+                buttons[item.correct].classList.add('quiz-correct');
+                if (item.critical) failedCritical = true;
+            }
+
+            quizScoreLive.textContent = `Điểm: ${score}`;
+            explanationBox.innerHTML = `<strong class="text-cyan-300">Giải thích:</strong> ${item.explain}`;
+            explanationBox.classList.remove('hidden');
+            nextQuestionBtn.textContent = currentQ === quizQuestions.length - 1 ? 'Xem Giấy phép ảo →' : 'Câu tiếp theo →';
+            nextQuestionBtn.classList.remove('hidden');
+        }
+
+        function handleTimeout() {
+            disableOptions();
+            const item = quizQuestions[currentQ];
+            document.querySelectorAll('.option-btn')[item.correct].classList.add('quiz-correct');
+            if (item.critical) failedCritical = true;
+            explanationBox.innerHTML = `<strong class="text-orange-400">Hết giờ!</strong> ${item.explain}`;
+            explanationBox.classList.remove('hidden');
+            nextQuestionBtn.classList.remove('hidden');
+        }
+
+        nextQuestionBtn.addEventListener('click', () => {
+            currentQ++;
+            if (currentQ < quizQuestions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        });
+
+        function showResult() {
+            quizPlayScreen.classList.add('hidden');
+            quizResultScreen.classList.remove('hidden');
+
+            const passed = score >= 6 && !failedCritical;
+            const badge = document.getElementById('resultStatusBadge');
+            const finalScoreText = document.getElementById('finalScoreText');
+            const criticalResultText = document.getElementById('criticalResultText');
+            const finalEvalText = document.getElementById('finalEvalText');
+
+            finalScoreText.textContent = `${score} / ${quizQuestions.length}`;
+            criticalResultText.textContent = failedCritical ? 'Sai câu điểm liệt' : 'Đạt (Không sai)';
+            criticalResultText.className = failedCritical ? 'text-red-400' : 'text-emerald-400';
+
+            if (passed) {
+                badge.textContent = 'CHÚC MỪNG: ĐẬU';
+                badge.className = 'inline-block px-4 py-1 rounded-full font-cyber font-bold text-sm mb-3 bg-emerald-500/20 text-emerald-300 border border-emerald-400';
+                finalEvalText.textContent = 'ĐẬU (Đủ điều kiện)';
+                finalEvalText.className = 'text-emerald-400';
+                launchConfetti();
+            } else {
+                badge.textContent = 'RẤT TIẾC: RỚT';
+                badge.className = 'inline-block px-4 py-1 rounded-full font-cyber font-bold text-sm mb-3 bg-red-500/20 text-red-300 border border-red-400';
+                finalEvalText.textContent = failedCritical ? 'RỚT (Sai điểm liệt)' : 'RỚT (Chưa đủ điểm)';
+                finalEvalText.className = 'text-red-400';
+            }
+        }
+    </script>
+</body>
+</html>
